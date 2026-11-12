@@ -1,0 +1,9 @@
+    PID     TID NLWP STAT COMMAND
+    522     522    4 Rl+  gauss
+    522     627    4 Rl+  gauss
+    522     628    4 Rl+  gauss
+    522     629    4 Rl+  gauss
+
+Name:	gauss
+Pid:	522
+Threads:	4

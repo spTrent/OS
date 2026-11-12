@@ -1,0 +1,11 @@
+513   13:54:42.079205 openat(AT_FDCWD, "data/numbers.txt", O_RDONLY) = 3 <0.013302>
+513   13:54:42.094008 pipe2([4, 5], 0)  = 0 <0.000068>
+513   13:54:42.096008 clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7a90c0681a10) = 514 <0.000190>
+514   13:54:42.104602 dup2(3, 0)        = 0 <0.000038>
+514   13:54:42.106159 dup2(5, 1)        = 1 <0.000047>
+514   13:54:42.111001 execve("./build/lab2_child", ["lab2_child"], 0x7ffc4dd99f98 /* 22 vars */) = 0 <0.002662>
+514   13:54:42.173469 write(1, "6\n13\n0\n100\n", 11 <unfinished ...>
+513   13:54:42.174326 <... read resumed>"6\n13\n0\n100\n", 4096) = 11 <0.069733>
+514   13:54:42.175307 <... write resumed>) = 11 <0.001108>
+513   13:54:42.185643 write(1, "6\n13\n0\n100\n", 11) = 11 <0.000835>
+513   13:54:42.188134 wait4(514, [{WIFEXITED(s) && WEXITSTATUS(s) == 0}], 0, NULL) = 514 <0.000143>

@@ -1,0 +1,7 @@
+498 openat(AT_FDCWD, "results/trace-system.txt", O_RDONLY) = 3
+498 clone3({flags=CLONE_VM|...|CLONE_THREAD|...}, 88) = 499
+498 clone3({flags=CLONE_VM|...|CLONE_THREAD|...}, 88) = 500
+498 clone3({flags=CLONE_VM|...|CLONE_THREAD|...}, 88) = 501
+499 futex(0x607bfffeb064, FUTEX_WAIT_PRIVATE, 0, NULL ...
+501 futex(0x607bfffeb064, FUTEX_WAKE_PRIVATE, 2147483647) = 3
+498 exit_group(0)     = ?
