@@ -1,0 +1,39 @@
+\section{Исходная программа}
+
+\lstset{basicstyle=\fontsize{9}{9}\selectfont\ttfamily,lineskip=-1.5pt,aboveskip=4pt,belowskip=4pt,belowcaptionskip=4pt,abovecaptionskip=4pt}
+\lstinputlisting[language=C,caption={Общий контракт: functions.h},captionpos=b]{inc/functions.h}
+\lstinputlisting[language=C,caption={Подключение при линковке: main1.c},captionpos=b]{inc/main1.c}
+\lstinputlisting[language=C,caption={Загрузка и переключение: main2.c},captionpos=b]{inc/main2.c}
+\clearpage
+\lstinputlisting[language=C,caption={Первая реализация: lib1.c},captionpos=b]{inc/lib1.c}
+\lstinputlisting[language=C,caption={Вторая реализация: lib2.c},captionpos=b]{inc/lib2.c}
+\clearpage
+\lstinputlisting[language=C,caption={Обработка пользовательского ввода: input.c},captionpos=b]{inc/input.c}
+
+Правила сборки обеих библиотек и программ приведены в \path{inc/Makefile}.
+\clearpage
+\section{Подтверждение загрузки библиотек}
+
+Команда \texttt{readelf -d main1} показывает зависимость от \path{lib1.so} и путь поиска относительно исполняемого файла:
+
+\lstinputlisting[language={},numbers=none]{inc/elf-main1.txt}
+
+У программы №2 прямой зависимости от \path{lib1.so} и \path{lib2.so} нет:
+
+\lstinputlisting[language={},numbers=none]{inc/elf-main2.txt}
+
+Для контрольного ввода выполнена трассировка:
+
+\begin{lstlisting}[language={},numbers=none]
+strace -f -s 80 -o trace-main2-full.txt \
+  -e trace=openat,mmap,munmap,close,write,exit_group \
+  ./main2 < input-main2.txt
+\end{lstlisting}
+
+Ниже приведены выбранные строки фактического журнала без изменения значений. После каждой команды переключения текущая библиотека выгружается, затем открывается другая. Адрес отображения в этом запуске используется повторно; размер зависит от конкретного файла библиотеки.
+
+\lstinputlisting[language={},numbers=none,basicstyle=\scriptsize\ttfamily]{inc/trace-main2.txt}
+
+\texttt{openat} открывает файл библиотеки, \texttt{mmap} создаёт отображение, а \texttt{munmap} освобождает его при закрытии. Дополнительные отображения отдельных сегментов видны в полном журнале \path{inc/trace-main2-full.txt}. Для программы №1 сохранён отдельный журнал \path{inc/trace-main1-full.txt}; библиотеку загружает системный загрузчик при запуске.
+
+Функции \texttt{dlopen}, \texttt{dlsym} и \texttt{dlclose} сами не являются системными вызовами и напрямую в \texttt{strace} не отображаются. Трассировка подтверждает файловые операции и изменение отображений памяти, а способ подключения дополнительно подтверждается таблицами зависимостей исполняемых файлов.

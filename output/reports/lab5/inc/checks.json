@@ -1,0 +1,35 @@
+[
+  {
+    "program": "main1",
+    "passed": true,
+    "sorts": 105,
+    "e_values": 6,
+    "switches": 0,
+    "invalid_sizes": 4
+  },
+  {
+    "program": "main1",
+    "name": "empty-or-incomplete-input",
+    "passed": true,
+    "cases": 4
+  },
+  {
+    "program": "main2",
+    "passed": true,
+    "sorts": 420,
+    "e_values": 24,
+    "switches": 3,
+    "invalid_sizes": 16
+  },
+  {
+    "program": "main2",
+    "name": "empty-or-incomplete-input",
+    "passed": true,
+    "cases": 4
+  },
+  {
+    "name": "missing-library",
+    "passed": true,
+    "exit_code": 1
+  }
+]

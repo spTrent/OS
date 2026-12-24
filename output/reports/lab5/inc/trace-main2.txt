@@ -1,0 +1,9 @@
+424   openat(AT_FDCWD, "./lib1.so", O_RDONLY|O_CLOEXEC) = 3
+424   mmap(NULL, 16408, PROT_READ, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7a74ccbb9000
+424   munmap(0x7a74ccbb9000, 16408)     = 0
+424   openat(AT_FDCWD, "./lib2.so", O_RDONLY|O_CLOEXEC) = 3
+424   mmap(NULL, 16400, PROT_READ, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7a74ccbb9000
+424   munmap(0x7a74ccbb9000, 16400)     = 0
+424   openat(AT_FDCWD, "./lib1.so", O_RDONLY|O_CLOEXEC) = 3
+424   mmap(NULL, 16408, PROT_READ, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7a74ccbb9000
+424   munmap(0x7a74ccbb9000, 16408)     = 0
