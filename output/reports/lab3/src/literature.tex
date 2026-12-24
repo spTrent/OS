@@ -1,19 +1,11 @@
 \section{Исходная программа}
 
-\lstinputlisting[language=C,caption={Многопоточный решатель},captionpos=b]{inc/gauss.c}
-\lstinputlisting[language=C,caption={Генератор контрольных систем},captionpos=b]{inc/generate.c}
+\lstinputlisting[language=C,caption={Многопоточный решатель: lab3/main.c},captionpos=b]{../../../lab3/main.c}
 
 \subsection*{Трассировка системных вызовов}
 
-Фрагмент \path{results/traces/lab3.log} получен через \texttt{strace -f} на системе размера 128 с ключом \texttt{-t 4}. В листинге опущены метки времени и часть аргументов. Три успешных вызова \texttt{clone3} создают три рабочих потока. Вместе с основным потоком это даёт четыре участника.
+Фрагмент \path{results/traces/lab3.log} получен через \texttt{strace -f} для контрольной системы из трёх уравнений с ключом \texttt{-t 4}. Длинные аргументы в приведённом фрагменте сокращены. На первом шаге две нижние строки обрабатывают главный и один рабочий поток; на следующем шаге нижняя строка одна, и её обрабатывает главный. Поэтому в этом запуске создаётся всего один рабочий поток.
 
-\lstinputlisting[language={},basicstyle=\footnotesize\ttfamily,numbers=none,caption={Создание и синхронизация рабочих потоков в strace},captionpos=b]{inc/trace.txt}
+\lstinputlisting[language={},basicstyle=\footnotesize\ttfamily,numbers=none,caption={Создание и ожидание рабочего потока},captionpos=b]{inc/trace.txt}
 
-Вызовы \texttt{FUTEX\_WAIT\_PRIVATE} и \texttt{FUTEX\_WAKE\_PRIVATE} отражают ожидание и пробуждение потоков. Идентификаторы рабочих в трассировке относятся к запуску размера 128. Снимок \texttt{ps -L} снят отдельным запуском размера 1600. Длительности из \texttt{strace} служат для анализа системных вызовов, время вычислений взято из отдельного эксперимента.
-
-\subsection*{Источники}
-\begin{enumerate}[nosep]
-\item Linux man-pages. \href{https://man7.org/linux/man-pages/man3/pthread_create.3.html}{Создание потоков, pthread\_create(3)}.
-\item POSIX. \href{https://man7.org/linux/man-pages/man3/pthread_barrier_wait.3p.html}{Ожидание на барьере, pthread\_barrier\_wait(3p)}.
-\item Linux man-pages. \href{https://man7.org/linux/man-pages/man2/futex.2.html}{Ожидание по futex(2)}.
-\end{enumerate}
+Вызов \texttt{futex} отражает ожидание завершения работника. Флаги \texttt{CLONE\_VM} и \texttt{CLONE\_THREAD} подтверждают общую память и принадлежность потоков одному процессу. Снимок четырёх потоков получен отдельным запуском на системе размера 1600. Замеры времени выполнялись без трассировки.

@@ -1,9 +1,7 @@
-    PID     TID NLWP STAT COMMAND
-    522     522    4 Rl+  gauss
-    522     627    4 Rl+  gauss
-    522     628    4 Rl+  gauss
-    522     629    4 Rl+  gauss
+Command: ./build/gauss -t 4 < results/thread-system.txt
 
-Name:	gauss
-Pid:	522
-Threads:	4
+    PID     TID NLWP STAT COMMAND
+ 122895  122895    4 Rl+  gauss
+ 122895  123088    4 Rl+  gauss
+ 122895  123089    4 Rl+  gauss
+ 122895  123090    4 Rl+  gauss
