@@ -1,0 +1,12 @@
+\section{Исходная программа}
+
+\lstinputlisting[language=C,basicstyle=\fontsize{9}{10}\selectfont\ttfamily,lineskip=-1.5pt,caption={Родительский процесс},captionpos=b]{inc/parent.c}
+\clearpage
+\lstinputlisting[language=C,caption={Дочерний процесс},captionpos=b]{inc/child.c}
+\clearpage
+\subsection*{Трассировка системных вызовов}
+
+Для проверки использована команда \texttt{strace -f -yy -s 128} с фильтром файловых вызовов, отображений, создания и ожидания процессов. Ниже приведены выбранные строки журнала без изменения значений. Полный журнал сохранён в \path{inc/trace-full.txt}.
+
+\lstinputlisting[language={},basicstyle=\scriptsize\ttfamily,numbers=none,caption={Создание файла, запись и чтение через mmap},captionpos=b]{inc/trace.txt}
+

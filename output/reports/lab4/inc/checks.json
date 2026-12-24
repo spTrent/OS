@@ -1,0 +1,47 @@
+[
+  {
+    "name": "example",
+    "passed": true,
+    "output_lines": 4
+  },
+  {
+    "name": "empty",
+    "passed": true,
+    "output_lines": 0
+  },
+  {
+    "name": "blank-lines",
+    "passed": true,
+    "output_lines": 3
+  },
+  {
+    "name": "no-final-newline",
+    "passed": true,
+    "output_lines": 2
+  },
+  {
+    "name": "int-limits",
+    "passed": true,
+    "output_lines": 2
+  },
+  {
+    "name": "long-line",
+    "passed": true,
+    "output_lines": 1
+  },
+  {
+    "name": "many-lines",
+    "passed": true,
+    "output_lines": 20000
+  },
+  {
+    "name": "missing-input",
+    "passed": true,
+    "exit_code": 1
+  },
+  {
+    "name": "missing-child",
+    "passed": true,
+    "exit_code": 1
+  }
+]

@@ -1,0 +1,60 @@
+387   execve("/mnt/c/Users/artem/projects/OS/build/lab4/parent", ["/mnt/c/Users/artem/projects/OS/build/lab4/parent"], 0x7ffd9d898d30 /* 22 vars */) = 0
+387   mmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x75f9c698e000
+387   openat(AT_FDCWD</mnt/c/Users/artem/projects/OS/build/lab4>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+387   fstat(3</etc/ld.so.cache>, {st_mode=S_IFREG|0644, st_size=20567, ...}) = 0
+387   mmap(NULL, 20567, PROT_READ, MAP_PRIVATE, 3</etc/ld.so.cache>, 0) = 0x75f9c6988000
+387   close(3</etc/ld.so.cache>)        = 0
+387   openat(AT_FDCWD</mnt/c/Users/artem/projects/OS/build/lab4>, "/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/x86_64-linux-gnu/libc.so.6>
+387   fstat(3</usr/lib/x86_64-linux-gnu/libc.so.6>, {st_mode=S_IFREG|0755, st_size=2129424, ...}) = 0
+387   mmap(NULL, 2174352, PROT_READ, MAP_PRIVATE|MAP_DENYWRITE, 3</usr/lib/x86_64-linux-gnu/libc.so.6>, 0) = 0x75f9c6600000
+387   mmap(0x75f9c6628000, 1609728, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3</usr/lib/x86_64-linux-gnu/libc.so.6>, 0x28000) = 0x75f9c6628000
+387   mmap(0x75f9c67b1000, 323584, PROT_READ, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3</usr/lib/x86_64-linux-gnu/libc.so.6>, 0x1b1000) = 0x75f9c67b1000
+387   mmap(0x75f9c6800000, 24576, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3</usr/lib/x86_64-linux-gnu/libc.so.6>, 0x1ff000) = 0x75f9c6800000
+387   mmap(0x75f9c6806000, 52624, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 0x75f9c6806000
+387   close(3</usr/lib/x86_64-linux-gnu/libc.so.6>) = 0
+387   mmap(NULL, 12288, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x75f9c6985000
+387   munmap(0x75f9c6988000, 20567)     = 0
+387   fstat(0<pipe:[9590]>, {st_mode=S_IFIFO|0600, st_size=0, ...}) = 0
+387   openat(AT_FDCWD</mnt/c/Users/artem/projects/OS/build/lab4>, "/mnt/c/Users/artem/projects/OS/tmp/lab4-report/example.txt", O_RDONLY) = 3</mnt/c/Users/artem/projects/OS/tmp/lab4-report/example.txt>
+387   openat(AT_FDCWD</mnt/c/Users/artem/projects/OS/build/lab4>, "/tmp/lab4-lU9siA", O_RDWR|O_CREAT|O_EXCL, 0600) = 4</tmp/lab4-lU9siA>
+387   unlink("/tmp/lab4-lU9siA")        = 0
+387   clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x75f9c6985a10) = 388
+387   close(3</mnt/c/Users/artem/projects/OS/tmp/lab4-report/example.txt>) = 0
+387   wait4(388,  <unfinished ...>
+388   dup2(3</mnt/c/Users/artem/projects/OS/tmp/lab4-report/example.txt>, 0<pipe:[9590]>) = 0</mnt/c/Users/artem/projects/OS/tmp/lab4-report/example.txt>
+388   dup2(4</tmp/lab4-lU9siA>(deleted), 1<pipe:[9591]>) = 1</tmp/lab4-lU9siA>(deleted)
+388   close(3</mnt/c/Users/artem/projects/OS/tmp/lab4-report/example.txt>) = 0
+388   close(4</tmp/lab4-lU9siA>(deleted)) = 0
+388   execve("./child", ["child"], 0x7fffd6fd4958 /* 22 vars */) = 0
+388   mmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x76a8ccbe5000
+388   openat(AT_FDCWD</mnt/c/Users/artem/projects/OS/build/lab4>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+388   fstat(3</etc/ld.so.cache>, {st_mode=S_IFREG|0644, st_size=20567, ...}) = 0
+388   mmap(NULL, 20567, PROT_READ, MAP_PRIVATE, 3</etc/ld.so.cache>, 0) = 0x76a8ccbdf000
+388   close(3</etc/ld.so.cache>)        = 0
+388   openat(AT_FDCWD</mnt/c/Users/artem/projects/OS/build/lab4>, "/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/x86_64-linux-gnu/libc.so.6>
+388   fstat(3</usr/lib/x86_64-linux-gnu/libc.so.6>, {st_mode=S_IFREG|0755, st_size=2129424, ...}) = 0
+388   mmap(NULL, 2174352, PROT_READ, MAP_PRIVATE|MAP_DENYWRITE, 3</usr/lib/x86_64-linux-gnu/libc.so.6>, 0) = 0x76a8cc800000
+388   mmap(0x76a8cc828000, 1609728, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3</usr/lib/x86_64-linux-gnu/libc.so.6>, 0x28000) = 0x76a8cc828000
+388   mmap(0x76a8cc9b1000, 323584, PROT_READ, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3</usr/lib/x86_64-linux-gnu/libc.so.6>, 0x1b1000) = 0x76a8cc9b1000
+388   mmap(0x76a8cca00000, 24576, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3</usr/lib/x86_64-linux-gnu/libc.so.6>, 0x1ff000) = 0x76a8cca00000
+388   mmap(0x76a8cca06000, 52624, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 0x76a8cca06000
+388   close(3</usr/lib/x86_64-linux-gnu/libc.so.6>) = 0
+388   mmap(NULL, 12288, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x76a8ccbdc000
+388   munmap(0x76a8ccbdf000, 20567)     = 0
+388   fstat(0</mnt/c/Users/artem/projects/OS/tmp/lab4-report/example.txt>, {st_mode=S_IFREG|0777, st_size=29, ...}) = 0
+388   ftruncate(1</tmp/lab4-lU9siA>(deleted), 240) = 0
+388   mmap(NULL, 240, PROT_READ|PROT_WRITE, MAP_SHARED, 1</tmp/lab4-lU9siA>(deleted), 0) = 0x76a8ccbe4000
+388   fstat(0</mnt/c/Users/artem/projects/OS/tmp/lab4-report/example.txt>, {st_mode=S_IFREG|0777, st_size=29, ...}) = 0
+388   munmap(0x76a8ccbe4000, 240)       = 0
+388   exit_group(0)                     = ?
+388   +++ exited with 0 +++
+387   <... wait4 resumed>[{WIFEXITED(s) && WEXITSTATUS(s) == 0}], 0, NULL) = 388
+387   --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=388, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+387   fstat(4</tmp/lab4-lU9siA>(deleted), {st_mode=S_IFREG|0600, st_size=240, ...}) = 0
+387   mmap(NULL, 240, PROT_READ, MAP_SHARED, 4</tmp/lab4-lU9siA>(deleted), 0) = 0x75f9c698d000
+387   close(4</tmp/lab4-lU9siA>(deleted)) = 0
+387   fstat(1<pipe:[9591]>, {st_mode=S_IFIFO|0600, st_size=0, ...}) = 0
+387   write(1<pipe:[9591]>, "15\n13\n0\n100\n", 12) = 12
+387   munmap(0x75f9c698d000, 240)       = 0
+387   exit_group(0)                     = ?
+387   +++ exited with 0 +++

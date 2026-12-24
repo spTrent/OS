@@ -1,0 +1,13 @@
+387   openat(AT_FDCWD</mnt/c/Users/artem/projects/OS/build/lab4>, "/tmp/lab4-lU9siA", O_RDWR|O_CREAT|O_EXCL, 0600) = 4</tmp/lab4-lU9siA>
+387   unlink("/tmp/lab4-lU9siA")        = 0
+387   clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x75f9c6985a10) = 388
+387   wait4(388,  <unfinished ...>
+388   dup2(4</tmp/lab4-lU9siA>(deleted), 1<pipe:[9591]>) = 1</tmp/lab4-lU9siA>(deleted)
+388   execve("./child", ["child"], 0x7fffd6fd4958 /* 22 vars */) = 0
+388   ftruncate(1</tmp/lab4-lU9siA>(deleted), 240) = 0
+388   mmap(NULL, 240, PROT_READ|PROT_WRITE, MAP_SHARED, 1</tmp/lab4-lU9siA>(deleted), 0) = 0x76a8ccbe4000
+388   munmap(0x76a8ccbe4000, 240)       = 0
+387   <... wait4 resumed>[{WIFEXITED(s) && WEXITSTATUS(s) == 0}], 0, NULL) = 388
+387   mmap(NULL, 240, PROT_READ, MAP_SHARED, 4</tmp/lab4-lU9siA>(deleted), 0) = 0x75f9c698d000
+387   write(1<pipe:[9591]>, "15\n13\n0\n100\n", 12) = 12
+387   munmap(0x75f9c698d000, 240)       = 0
