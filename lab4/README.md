@@ -13,5 +13,5 @@ printf '%s\n' '../../data/numbers.txt' | strace -f -yy ./parent
 ```
 
 ```sh
-strace -f -y -e trace=mmap ./parent
+strace -f -e trace=mmap ./parent
 ```

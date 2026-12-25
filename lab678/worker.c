@@ -4,7 +4,7 @@
 
 static int id, manager;
 
-// После совпадения сдвигаемся на один символ, чтобы находить пересечения.
+
 static void search(char *text, void *out) {
     size_t n = strlen(text);
     char *pattern = text + n + 1;
@@ -25,7 +25,7 @@ static void search(char *text, void *out) {
     free(answer);
 }
 
-// Этот поток занят только поиском. Основной поток пересылает команды.
+
 static void *calculate(void *arg) {
     (void)arg;
     fprintf(stderr, "Node %d: PID %d, TID %d\n", id, getpid(), gettid());

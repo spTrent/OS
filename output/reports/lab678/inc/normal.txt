@@ -1,0 +1,38 @@
+> create 10
+Node 10: PID 519, TID 522
+Ok: 519
+> create 5
+Node 5: PID 523, TID 526
+Ok: 523
+> create 20
+Node 20: PID 527, TID 530
+Ok: 527
+> create 3
+Node 3: PID 531, TID 534
+Ok: 531
+> create 7
+Node 7: PID 535, TID 538
+Ok: 535
+> pingall
+Ok: -1
+> exec 5
+> abracadabra
+> abra
+Ok:5:0;7
+> exec 20
+> aaaaa
+> aaa
+Ok:20:0;1;2
+> exec 10
+> abc
+> z
+Ok:10: -1
+> remove 5
+Ok
+> exec 3
+> baba
+> ba
+Ok:3:0;2
+> pingall
+Ok: -1
+> exit

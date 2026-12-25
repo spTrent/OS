@@ -16,7 +16,7 @@ static void *new_socket(int type) {
     return s;
 }
 
-// ОС выбирает свободный порт.
+
 void *listen_on(int *port) {
     char address[64];
     size_t size = sizeof(address);

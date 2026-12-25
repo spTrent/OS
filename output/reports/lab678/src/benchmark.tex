@@ -1,0 +1,18 @@
+\section{Результаты}
+
+Программа проверена в Ubuntu 24.04 под WSL~2 с GCC~13.3.0, ZeroMQ~4.3.5 и \texttt{strace}~6.8. Обе программы собраны с \texttt{-std=gnu11 -O2 -Wall -Wextra -Wpedantic -Werror}. В журналах \texttt{>} обозначает ввод в программу, \texttt{\$} — команду из другого терминала.
+
+\subsection*{Поиск и изменение топологии}
+
+Созданы узлы с ID 10, 5, 20, 3 и 7. Строки \texttt{Node} показывают PID процесса и TID его вычислительного потока. Три запроса проверили обычные совпадения, перекрывающиеся совпадения и отсутствие совпадений.
+
+\lstinputlisting[language={},numbers=none,basicstyle=\scriptsize\ttfamily,firstline=1,lastline=6]{inc/normal.txt}
+\lstinputlisting[language={},numbers=none,basicstyle=\scriptsize\ttfamily,firstline=16,lastline=37]{inc/normal.txt}
+
+Узел 5 удалён с двумя потомками. Узел 7 занял его место, а узел 3 остался доступен по новой ветви. Повторный \texttt{pingall} показал, что доступны все оставшиеся узлы.
+
+\subsection*{Асинхронный поиск}
+
+Два запроса отправлены подряд. Узел 10 искал \texttt{ab} в строке из 99\,999\,999 букв \texttt{a} и конечной \texttt{b}. Узел 5 искал \texttt{abra} в \texttt{abracadabra}. Сначала пришёл ответ узла 5, затем ответ узла 10.
+
+\lstinputlisting[language={},numbers=none,basicstyle=\scriptsize\ttfamily]{inc/async.txt}

@@ -1,0 +1,15 @@
+\section{Отказ узла и трассировка}
+
+Командой \texttt{kill -9} завершён процесс узла 5. \texttt{pingall} показал, что недоступны узел 5 и его потомки 3 и 7. Корень 10 и соседняя ветвь 20 продолжили выполнять запросы. После выхода проверено отсутствие запущенных вычислительных процессов.
+
+\lstinputlisting[language={},numbers=none,basicstyle=\scriptsize\ttfamily,firstline=16,lastline=31]{inc/failure.txt}
+
+\texttt{strace -f -yy -o strace.log -e trace=\%process,\%network ./main} проследил отдельный запуск с узлом 10. Ниже приведены выбранные вызовы. Многоточиями обозначены сокращённые аргументы.
+
+\lstinputlisting[language={},numbers=none,basicstyle=\scriptsize\ttfamily]{inc/strace.txt}
+
+\texttt{clone3} с \texttt{CLONE\_VFORK} и последующим \texttt{execve} создал рабочий процесс. Отдельный вызов \texttt{clone3} с \texttt{CLONE\_THREAD} создал поток. \texttt{bind}, \texttt{connect} и \texttt{sendto} показывают обмен по локальному TCP. Управляющий процесс получил статус завершения потомка через \texttt{wait4}.
+
+\subsection*{Пограничные случаи}
+
+При проверке границ выяснилось, что \texttt{create 5x} создаёт узел 5. После \texttt{SIGSTOP} и \texttt{SIGCONT} запоздавший результат отменённого поиска может быть принят за ответ на новый запрос к тому же узлу. Для устранения этих ошибок нужны проверка всего аргумента ID и отдельный идентификатор запроса в протоколе.

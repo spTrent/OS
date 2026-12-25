@@ -27,7 +27,7 @@ static long long now(void) {
     return t.tv_sec * 1000LL + t.tv_nsec / 1000000;
 }
 
-// Возвращаем место в дереве, куда записывается указатель на узел.
+
 static Node **find(int id, Node **parent) {
     Node **p = &root;
     while (*p && (*p)->id != id) {
@@ -49,7 +49,7 @@ static void check_process(Node *node) {
     }
 }
 
-// При потере родителя недоступна вся ветка. Возвращаем число доступных узлов.
+
 static int check(Node *node, int path) {
     if (!node) return 0;
     check_process(node);
@@ -98,7 +98,7 @@ static void answer(void) {
     release(&packet);
 }
 
-// Одновременно следим за вводом и ответами вычислительных узлов.
+
 static int events(int input) {
     zmq_pollitem_t items[] = {
         {answers, 0, ZMQ_POLLIN, 0},
@@ -197,7 +197,7 @@ static void create(int id, Node **place, Node *parent) {
 static void remove_node(Node **place, Node *parent) {
     Node *node = *place;
     Node *min = node->right;
-    // Если есть обе ветки, присоединяем левую к минимуму правой.
+
     if (node->left && node->right) {
         while (min->left) min = min->left;
         min->left = node->left;
@@ -245,7 +245,7 @@ static void pingall(void) {
     putchar('\n');
 }
 
-// Читаем блоками. Если ввод закончился, обрабатываем ответы до следующего блока.
+
 static char *read_line(void) {
     static char buffer[8192];
     static int pos, end;

@@ -1,0 +1,12 @@
+576 bind(9<TCP:[10486]>, {..., sin_port=htons(0),
+    sin_addr=inet_addr("127.0.0.1")}, 16) = 0
+576 clone3({flags=CLONE_VM|CLONE_VFORK|CLONE_CLEAR_SIGHAND, ...}, 88 <unfinished ...>
+579 execve("./worker", ["./worker", "10", "46515"], ... <unfinished ...>
+576 <... clone3 resumed>) = 579
+579 clone3({flags=...|CLONE_THREAD|..., ...} <unfinished ...>
+581 connect(11<TCP:[452]>, {..., sin_port=htons(46515),
+    sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS
+579 <... clone3 resumed> => {parent_tid=[582]}, 88) = 582
+581 sendto(11<TCP:[127.0.0.1:48408->127.0.0.1:46515]>, ..., 50, 0, NULL, 0) = 50
+579 exit_group(0) = ?
+576 wait4(579, [{WIFEXITED(s) && WEXITSTATUS(s) == 0}], WNOHANG|..., NULL) = 579

@@ -1,0 +1,31 @@
+> create 10
+Node 10: PID 542, TID 545
+Ok: 542
+> create 5
+Node 5: PID 546, TID 549
+Ok: 546
+> create 20
+Node 20: PID 550, TID 553
+Ok: 550
+> create 3
+Node 3: PID 554, TID 557
+Ok: 554
+> create 7
+Node 7: PID 558, TID 561
+Ok: 558
+$ kill -9 546
+> pingall
+Ok: 3;5;7
+> exec 7
+> aaa
+> a
+Error:7: Node is unavailable
+> exec 10
+> abcabc
+> abc
+Ok:10:0;3
+> exec 20
+> abracadabra
+> abra
+Ok:20:0;7
+> exit
