@@ -1,8 +1,15 @@
 \documentclass[unicode, 12pt, a4paper, oneside, fleqn]{article}
 
+\usepackage{iftex}
+\ifPDFTeX
 \usepackage{cmap}
+\fi
 \usepackage{styles/log-style}
+\ifPDFTeX
 \pdfmapfile{+tempora.map}
+\fi
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
 \lstset{escapechar=,upquote=true,xleftmargin=1.7em,numbersep=7pt}
 \setlength{\emergencystretch}{2em}
 

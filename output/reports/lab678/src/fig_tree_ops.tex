@@ -1,0 +1,75 @@
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    font=\scriptsize,
+    nodeok/.style={circle, draw=black!80, fill=gray!8, minimum size=0.72cm, font=\bfseries\scriptsize},
+    nodedel/.style={circle, draw=orange!80!black, fill=orange!18, densely dashed, thick, minimum size=0.72cm, font=\bfseries\scriptsize},
+    nodenew/.style={circle, draw=green!50!black, fill=green!14, thick, minimum size=0.72cm, font=\bfseries\scriptsize},
+    nodealive/.style={circle, draw=green!50!black, fill=green!12, thick, minimum size=0.72cm, font=\bfseries\scriptsize},
+    nodedead/.style={circle, draw=red!75!black, fill=red!18, thick, minimum size=0.72cm, font=\bfseries\scriptsize},
+    nodelost/.style={circle, draw=red!60!black, fill=red!6, dashed, minimum size=0.72cm, font=\bfseries\scriptsize},
+    edge/.style={->, thick, black!70},
+    newedge/.style={->, very thick, green!50!black},
+    deadedge/.style={->, dashed, red!65!black}
+]
+    % === Панель (а): remove 5 ===
+    \draw[black!35, rounded corners=4pt] (-0.6, 0.7) rectangle (14.4, -3.5);
+    \node[anchor=west, font=\footnotesize\bfseries] at (-0.35, 0.35) {а) Перестройка BST при удалении узла 5 с двумя потомками (\texttt{remove 5})};
+
+    % До удаления
+    \node[font=\scriptsize\bfseries] at (2.4, -0.15) {До удаления};
+    \node[nodeok]  (a10) at (2.4, -0.8) {10};
+    \node[nodedel] (a5)  at (1.2, -1.85) {5};
+    \node[nodeok]  (a20) at (3.6, -1.85) {20};
+    \node[nodeok]  (a3)  at (0.4, -2.9) {3};
+    \node[nodeok]  (a7)  at (2.0, -2.9) {7};
+    \draw[edge] (a10) -- (a5);
+    \draw[edge] (a10) -- (a20);
+    \draw[edge] (a5)  -- (a3);
+    \draw[edge] (a5)  -- (a7);
+
+    % Стрелка перехода
+    \draw[->, very thick, orange!75!black] (4.8, -1.85) -- (8.3, -1.85)
+        node[midway, above, align=center, font=\scriptsize] {\texttt{remove 5}\\1) \texttt{7->left = 3} (\texttt{LINKS})\\2) \texttt{10->left = 7} (\texttt{LINKS})}
+        node[midway, below, font=\scriptsize] {3) \texttt{STOP} узлу 5};
+
+    % После удаления
+    \node[font=\scriptsize\bfseries] at (11.4, -0.15) {После удаления};
+    \node[nodeok]  (b10) at (11.4, -0.8) {10};
+    \node[nodenew] (b7)  at (10.2, -1.85) {7};
+    \node[nodeok]  (b20) at (12.6, -1.85) {20};
+    \node[nodeok]  (b3)  at (9.4, -2.9) {3};
+    \draw[newedge] (b10) -- node[above left=-1pt, font=\scriptsize, green!50!black] {\texttt{LINKS}} (b7);
+    \draw[edge]    (b10) -- (b20);
+    \draw[newedge] (b7)  -- node[above left=-1pt, font=\scriptsize, green!50!black] {\texttt{LINKS}} (b3);
+
+    % === Панель (б): kill -9 5 ===
+    \draw[black!35, rounded corners=4pt] (-0.6, -4.0) rectangle (14.4, -7.85);
+    \node[anchor=west, font=\footnotesize\bfseries] at (-0.35, -4.35) {б) Аварийное завершение узла 5 (\texttt{kill -9}): изоляция поддерева};
+
+    \node[nodealive] (c10) at (2.8, -5.15) {10};
+    \node[nodedead]  (c5)  at (1.5, -6.2) {5};
+    \node[nodealive] (c20) at (4.1, -6.2) {20};
+    \node[nodelost]  (c3)  at (0.6, -7.25) {3};
+    \node[nodelost]  (c7)  at (2.4, -7.25) {7};
+
+    % Крест поверх убитого узла
+    \draw[red!80!black, very thick] ([shift={(-0.22,-0.22)}]c5.center) -- ([shift={(0.22,0.22)}]c5.center);
+    \draw[red!80!black, very thick] ([shift={(-0.22,0.22)}]c5.center) -- ([shift={(0.22,-0.22)}]c5.center);
+
+    \draw[deadedge] (c10) -- (c5);
+    \draw[newedge]  (c10) -- (c20);
+    \draw[deadedge] (c5)  -- (c3);
+    \draw[deadedge] (c5)  -- (c7);
+
+    % Пояснение справа
+    \node[anchor=west, align=left, text width=8.2cm, font=\scriptsize] at (5.5, -6.2) {
+        \textbf{Узлы 10 и 20 (\textcolor{green!50!black}{доступны}):} путь от корня сохранён, команды \texttt{exec 10} и \texttt{exec 20} выполняются штатно.\\[4pt]
+        \textbf{Узел 5 (\textcolor{red!75!black}{убит \texttt{kill -9}}):} \texttt{waitpid} фиксирует завершение процесса и обнуляет \texttt{pid = 0}.\\[4pt]
+        \textbf{Потомки 3 и 7 (\textcolor{red!65!black}{недоступны}):} \texttt{check(root, 1)} обнуляет \texttt{online} для всего поддерева узла 5; команда \texttt{pingall} выводит \texttt{Ok: 3;5;7}, а \texttt{exec 7} возвращает \texttt{Error:7: Node is unavailable}.
+    };
+\end{tikzpicture}
+\caption{Изменение топологии при удалении узла и сохранение работоспособности сети при отказе}
+\label{fig:tree_ops}
+\end{figure}

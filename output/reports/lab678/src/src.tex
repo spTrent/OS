@@ -1,11 +1,131 @@
-\section{Архитектура программы}
+\section{Топология вычислительной сети}
 
-\textbf{Управляющий процесс.} \path{lab678/main.c} хранит дерево и запускает каждый \texttt{worker} вызовом \texttt{posix\_spawn}. ID узла задаёт его положение в дереве, а PID используется для контроля процесса. Дополнительный аргумент \texttt{parent} при создании игнорируется: родитель определяется сравнением ключей.
+В системе используется \textbf{топология 3} (бинарное дерево поиска). Единственный управляющий процесс (\path{lab678/main.c}) запускается пользователем и отвечает за приём команд, хранение структуры дерева и запуск вычислительных процессов (\path{lab678/worker.c}). Каждый вычислительный узел работает в отдельном процессе ОС и идентифицируется уникальным целым ключом \texttt{id} (в отличие от системного \texttt{pid}, назначаемого ядром).
 
-\textbf{Маршрутизация.} \path{lab678/ipc.c} создаёт пары сокетов ZeroMQ \texttt{PUSH/PULL}. Межпроцессные каналы используют TCP на \texttt{127.0.0.1}. При привязке к порту \texttt{*} порт выбирает ОС. Новый процесс сообщает свой порт командой \texttt{READY}. Управляющий процесс передаёт адреса потомков сообщением \texttt{LINKS}.
+Положение узла в сети однозначно задаётся правилом бинарного дерева поиска: для любого узла с ключом $k$ все ключи в его левом поддереве строго меньше $k$, а в правом строго больше $k$. При выполнении \texttt{create id [parent]} управляющий процесс ищет свободное место сравнением ключей от корня, поэтому необязательный параметр \texttt{parent} игнорируется.
 
-\textbf{Вычислительный узел.} Основной поток \path{lab678/worker.c} пересылает запросы по сравнению ID. Если ID совпадает, узел передаёт запрос вычислительному потоку через канал \texttt{inproc://jobs}. Вычислительный поток возвращает позиции управляющему процессу напрямую. Тот принимает ответы через \texttt{zmq\_poll} и продолжает читать команды.
+Связи между процессами реализованы поверх ZeroMQ (\path{lab678/ipc.c}) на локальном TCP (\texttt{tcp://127.0.0.1:*}). Каждый узел открывает собственный входящий сокет \texttt{ZMQ\_PULL} на свободном порту, выбранном ОС, и сообщает этот порт управляющему процессу. В топологии действуют три вида каналов:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
+\item \textbf{Дерево маршрутизации (\texttt{PUSH} $\rightarrow$ \texttt{PULL}):} управляющий процесс отправляет запросы \texttt{EXEC} и \texttt{PING} в корневой узел, а каждый вычислительный узел пересылает их левому (\texttt{left}) или правому (\texttt{right}) потомку.
+\item \textbf{Управляющие каналы (\texttt{main} $\rightarrow$ \texttt{worker}):} управляющий процесс держит прямой сокет \texttt{ZMQ\_PUSH} к каждому узлу для передачи служебных сообщений \texttt{LINKS} (обновление портов потомков) и \texttt{STOP} (завершение работы).
+\item \textbf{Обратный канал ответов (\texttt{worker} $\rightarrow$ \texttt{main}):} все вычислительные узлы подключаются к общему сокету \texttt{answers} управляющего процесса и возвращают туда \texttt{READY}, ответы \texttt{PING}, результаты \texttt{RESULT} и ошибки \texttt{ERROR} напрямую, без обратной ретрансляции через промежуточных предков.
+\end{itemize}
 
-\textbf{Перестройка дерева.} Если у удаляемого узла есть обе ветви, его место занимает правое поддерево. Прежняя левая ветвь присоединяется к минимальному узлу правого поддерева. После обновления связей удаляемый процесс получает \texttt{STOP}.
+\input{src/fig_topology}
 
-\textbf{Доступность.} Команда \texttt{pingall} проходит от корня по ветвям. Узел отправляет ответ напрямую управляющему процессу и передаёт запрос своим потомкам. Управляющий процесс сверяет ответы текущего обхода и собирает статусы дочерних процессов через \texttt{waitpid}. При штатном завершении рабочий процесс передаёт \texttt{STOP} вычислительному потоку, дожидается его через \texttt{pthread\_join} и закрывает сокеты.
+\section{Реализованные команды}
+
+Управляющий процесс читает команды из стандартного ввода функцией \texttt{read\_line} с динамически расширяемым буфером (это позволяет принимать строки текста длиной до $10^8$ символов для \texttt{exec}). Разбор имени команды и числового \texttt{id} выполняется через \texttt{sscanf}. Поддерживаемый набор команд приведён в таблице~\ref{tab:commands}.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.7cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}p{4.0cm}|}
+\hline
+\textbf{Команда} & \textbf{Назначение и поведение} & \textbf{Успешный вывод} & \textbf{Ошибки} \\
+\hline
+\texttt{create id [parent]} &
+Запускает новый процесс \texttt{worker} и включает его в BST по ключу \texttt{id}; параметр \texttt{parent} игнорируется. &
+\texttt{Ok: <pid>} &
+\texttt{Error: Already exists}; \texttt{Error: Parent is unavailable}; \texttt{Error: Cannot start node}; \texttt{Error: <strerror>} \\
+\hline
+\texttt{remove id} &
+Ожидает завершения активных \texttt{exec}, перестраивает BST, обновляет связи \texttt{LINKS} и завершает процесс узла. &
+\texttt{Ok} &
+\texttt{Error: Not found}; \texttt{Error: Node is unavailable}; \texttt{Error: Parent is unavailable} \\
+\hline
+\texttt{exec id}\newline\texttt{<text>}\newline\texttt{<pattern>} &
+Асинхронно отправляет текст и образец через корень к узлу \texttt{id}; ищет все (включая перекрывающиеся) вхождения. &
+\texttt{Ok:<id>:<p1>;...}\newline или \texttt{Ok:<id>: -1} &
+\texttt{Error:<id>: Empty pattern}; \texttt{Error:<id>: Not found}; \texttt{Error:<id>: Node is unavailable}; \texttt{Error:<id>: <strerror>} \\
+\hline
+\texttt{pingall} &
+Рассылает \texttt{PING} с новым \texttt{round\_id} от корня по ветвям, ждёт ответы до 1~с и проверяет статусы процессов. &
+\texttt{Ok: -1} (все доступны) или \texttt{Ok: <id1>;...} &
+Отсутствуют (при пустом дереве выводится \texttt{Ok: -1}) \\
+\hline
+\texttt{exit} (или \texttt{EOF}) &
+Дожидается завершения активных \texttt{exec}, останавливает все узлы и освобождает ресурсы ZeroMQ. &
+Штатный выход с кодом~0 &
+При \texttt{SIGINT}/\texttt{SIGTERM} немедленная очистка дерева через \texttt{atexit} \\
+\hline
+\end{tabular}
+\caption{Сводка команд, реализованных в управляющем процессе}
+\label{tab:commands}
+\end{table}
+
+\section{Архитектура и реализация}
+
+Программа разделена на четыре исходных файла: общий заголовок протокола \path{lab678/common.h}, транспортный слой ZeroMQ \path{lab678/ipc.c}, управляющий процесс \path{lab678/main.c} и вычислительный узел \path{lab678/worker.c}.
+
+\subsection*{Транспорт и протокол сообщений}
+
+Модуль \texttt{lab678/ipc.c} создаёт сокеты \texttt{ZMQ\_PULL} (\texttt{listen\_on}) и \texttt{ZMQ\_PUSH} (\texttt{connect\_to}) с таймаутами \texttt{ZMQ\_LINGER} = 1000~мс и \texttt{ZMQ\_SNDTIMEO} = 1000~мс, чтобы отправка и закрытие не блокировали процессы бесконечно при обрыве связи. Каждое сообщение начинается с заголовка \texttt{Message} (\texttt{type}, \texttt{id}, \texttt{left}, \texttt{right}, \texttt{number}); в пакетах \texttt{EXEC} и \texttt{RESULT} сразу за заголовком следует переменная полезная нагрузка. Типы сообщений перечислены в таблице~\ref{tab:protocol}.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|l|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{4.5cm}|}
+\hline
+\textbf{Тип} & \textbf{Направление} & \textbf{Поля / полезная нагрузка} & \textbf{Назначение} \\
+\hline
+\texttt{READY} & \texttt{worker} $\rightarrow$ \texttt{main} & \texttt{id}, \texttt{number} = порт узла & Подтверждение запуска и применения \texttt{LINKS} \\
+\hline
+\texttt{LINKS} & \texttt{main} $\rightarrow$ \texttt{worker} & \texttt{left}, \texttt{right} = порты потомков & Переподключение сокетов потомков (0 означает отсутствие ветви) \\
+\hline
+\texttt{PING} & \texttt{main} $\rightarrow$ дерево $\rightarrow$ \texttt{main} & \texttt{id} (при ответе), \texttt{number} = \texttt{round\_id} & Проверка доступности узлов в текущем раунде \\
+\hline
+\texttt{EXEC} & \texttt{main} $\rightarrow$ дерево & \texttt{id} цели + \texttt{text\textbackslash 0pattern\textbackslash 0} & Маршрутизация и запуск поиска подстроки \\
+\hline
+\texttt{RESULT} & \texttt{worker} $\rightarrow$ \texttt{main} & \texttt{id} + массив флагов длины $|text|$ & Возврат найденных позиций совпадений \\
+\hline
+\texttt{ERROR} & \texttt{worker} $\rightarrow$ \texttt{main} & \texttt{id}, \texttt{number} = \texttt{errno} или 0 & Сообщение об ошибке пересылки или нехватке памяти \\
+\hline
+\texttt{STOP} & \texttt{main} $\rightarrow$ \texttt{worker} & заголовок \texttt{Message} & Штатная остановка рабочего и вычислительного потоков \\
+\hline
+\end{tabular}
+\caption{Протокол сообщений ZeroMQ в \texttt{lab678/common.h}}
+\label{tab:protocol}
+\end{table}
+
+\subsection*{Управляющий процесс и асинхронный цикл}
+
+В \path{lab678/main.c} каждый узел представлен структурой \texttt{Node}, хранящей \texttt{id}, \texttt{pid}, назначенный TCP-порт, указатель на управляющий сокет \texttt{socket}, указатели \texttt{left}/\texttt{right}, флаги состояния (\texttt{paused}, \texttt{online}, \texttt{ready}), номер последнего ответа \texttt{pong} и счётчик активных запросов \texttt{pending}.
+
+При создании узла \texttt{main} запускает \texttt{./worker <id> <manager\_port>} системным вызовом \texttt{posix\_spawn} и ожидает сообщение \texttt{READY} с таймаутом 2000~мс. После получения порта менеджер подключается к новому узлу и отправляет родителю команду \texttt{LINKS}, дожидаясь повторного \texttt{READY} от родителя. Если на любом этапе возникает ошибка, узел удаляется из дерева и завершается.
+
+Асинхронность ввода и вывода реализована через \texttt{zmq\_poll} в функции \texttt{events(int input)}: одновременно отслеживаются сокет ответов \texttt{answers} и файловый дескриптор \texttt{STDIN\_FILENO} с таймаутом 25~мс. Пока пользователь вводит новые команды, готовые результаты \texttt{RESULT} немедленно принимаются функцией \texttt{answer()} и печатаются в построчно буферизованный \texttt{stdout}. На каждой итерации дополнительно вызывается \texttt{check(root, 1)}, которая через неблокирующий \texttt{waitpid(pid, \&status, WNOHANG | WUNTRACED | WCONTINUED)} отслеживает завершение или приостановку дочерних процессов.
+
+\subsection*{Внутреннее устройство вычислительного узла}
+
+Процесс \path{lab678/worker.c} разделён на два потока, чтобы длительный поиск в строке длиной до $10^8$ символов не блокировал пересылку сообщений к потомкам и ответы на \texttt{PING}:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
+\item \textbf{Основной поток (маршрутизатор):} принимает пакеты из входящего сокета \texttt{in} (\texttt{ZMQ\_PULL}). Сообщения \texttt{LINKS} пересоздают сокеты \texttt{left} и \texttt{right}; сообщения \texttt{PING} сразу отправляют ответ менеджеру и ретранслируются потомкам в неблокирующем режиме (\texttt{ZMQ\_DONTWAIT}); сообщения \texttt{EXEC} направляются в \texttt{left} (если \texttt{msg.id < id}), в \texttt{right} (если \texttt{msg.id > id}) либо во внутрипроцессную очередь \texttt{inproc://jobs} (если \texttt{msg.id == id}).
+\item \textbf{Вычислительный поток (\texttt{calculate}):} запускается через \texttt{pthread\_create}, читает задания из \texttt{inproc://jobs}, выделяет буфер ответа \texttt{calloc(1, sizeof(Message) + strlen(text))} и последовательно вызывает \texttt{strstr}, сдвигая указатель на \texttt{p + 1} после каждого совпадения (что гарантирует нахождение перекрывающихся вхождений). Готовый пакет \texttt{RESULT} отправляется напрямую в сокет менеджера. При получении \texttt{STOP} основной поток передаёт \texttt{STOP} в \texttt{inproc://jobs}, дожидается завершения потока через \texttt{pthread\_join} и закрывает сокеты.
+\end{enumerate}
+
+\input{src/fig_async}
+
+\subsection*{Вычислительная задача в узле \texttt{worker}}
+
+Каждый вычислительный узел решает задачу поиска всех вхождений подстроки (образца) в заданной строке текста. В полезной нагрузке пакета \texttt{EXEC} передаются две C-строки подряд, разделённые нулевым байтом: сначала текст \texttt{text}, затем образец \texttt{pattern}.
+
+Поиск реализован в функции \texttt{search} средствами стандартной библиотеки \texttt{<string.h>} (функции \texttt{strlen} и \texttt{strstr}):
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
+\item Вычисляется длина текста \texttt{n = strlen(text)} и адрес начала образца \texttt{pattern = text + n + 1}.
+\item Выделяется буфер ответа \texttt{calloc(1, sizeof(Message) + n)}, в котором массив флагов \texttt{found} длины \texttt{n} обнулён. При нехватке памяти узел отправляет \texttt{ERROR} с кодом \texttt{ENOMEM}.
+\item В цикле вызывается \texttt{strstr(text, pattern)}. Для каждого найденного совпадения в \texttt{found[p - text]} записывается \texttt{1}, а следующий поиск начинается с \texttt{p + 1}. Сдвиг на один символ вправо обеспечивает нахождение перекрывающихся вхождений (например, \texttt{aaa} в \texttt{aaaaa} на позициях \texttt{0;1;2}).
+\item Сформированный пакет \texttt{RESULT} отправляется напрямую управляющему процессу, который печатает все отмеченные индексы через точку с запятой либо \texttt{-1}, если совпадений не найдено.
+\end{enumerate}
+
+\lstinputlisting[language=C,firstline=8,lastline=26,firstnumber=8,caption={Реализация поиска подстроки в \texttt{lab678/worker.c}},captionpos=b]{../../../lab678/worker.c}
+
+\subsection*{Перестройка дерева, проверка доступности и отказы}
+
+\textbf{Удаление узла (\texttt{remove id}).} Перед изменением топологии управляющий процесс дожидается выполнения всех активных \texttt{exec} (\texttt{pending == 0}), чтобы не потерять маршруты текущих запросов. Если у удаляемого узла есть только одна ветвь или нет потомков, она напрямую подставляется на его место. Если присутствуют оба поддерева, выбирается минимальный узел \texttt{min} в правом поддереве, к его левому указателю присоединяется прежняя левая ветвь удаляемого узла, после чего рассылаются обновления \texttt{LINKS} для \texttt{min} и для родителя. При недоступности \texttt{min} или родителя структура дерева и связи откатываются. После успешной перестройки удалённому процессу отправляется \texttt{STOP} с ожиданием до 1000~мс и принудительным \texttt{SIGKILL} при зависании.
+
+\textbf{Проверка доступности (\texttt{pingall}) и отказоустойчивость.} При запуске \texttt{pingall} увеличивается счётчик \texttt{round\_id}, функция \texttt{check(root, 1)} обновляет флаг \texttt{online} сверху вниз по дереву: узел считается доступным только если доступен путь от корня (\texttt{path == 1}), процесс не завершился (\texttt{pid != 0}) и не остановлен сигналом \texttt{SIGSTOP} (\texttt{!paused}). Если какой-то узел упал, он и всё его поддерево сразу помечаются недоступными, а все ожидающие на них запросы \texttt{exec} завершаются выводом \texttt{Error:<id>: Node is unavailable}. Затем в корень отправляется \texttt{PING} с номером \texttt{round\_id}; менеджер ждёт ответы живых узлов до 1000~мс и центрированным обходом дерева (\texttt{missing}) выводит идентификаторы недоступных узлов в порядке возрастания.
+
+\input{src/fig_tree_ops}

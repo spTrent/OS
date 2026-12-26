@@ -1,6 +1,15 @@
-\usepackage[utf8]{inputenc}
-\usepackage[T2B]{fontenc}
-\usepackage[english,russian]{babel}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T2B]{fontenc}
+  \usepackage[english,russian]{babel}
+\else
+  \usepackage{fontspec}
+  \defaultfontfeatures{Ligatures=TeX}
+  \setmainfont{Times New Roman}
+  \setmonofont[Scale=0.84]{Courier New}
+  \usepackage[english,russian]{babel}
+\fi
 
 \usepackage{geometry}
 \geometry{
@@ -17,8 +26,10 @@
 
 \usepackage{nopageno}
 
-\usepackage{tempora}
-\renewcommand{\ttdefault}{cmtt}
+\ifPDFTeX
+  \usepackage{tempora}
+  \renewcommand{\ttdefault}{cmtt}
+\fi
 
 \usepackage{titlesec}
 \titleformat*{\section}{\large\bfseries}
@@ -57,9 +68,11 @@
 	columns=fullflexible,
 	flexiblecolumns,
 	numbers=left,
-	numberstyle={\footnotesize},
-	extendedchars,
+	numberstyle={\footnotesize}}
+\ifPDFTeX
+\lstset{extendedchars,
 	inputencoding=utf8}
+\fi
 
 \def\@xobeysp{ }
 \def\verbatim@processline{\hspace{1.2cm}\raggedright\the\verbatim@line\par}

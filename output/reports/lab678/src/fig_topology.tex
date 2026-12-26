@@ -1,0 +1,51 @@
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    font=\small,
+    ctrl/.style={circle, double, double distance=1.6pt, draw=blue!70!black, fill=blue!8, minimum size=1.15cm, font=\bfseries\small, align=center},
+    worker/.style={circle, draw=black!80, fill=gray!8, minimum size=0.92cm, font=\bfseries\small},
+    bst/.style={->, thick, blue!70!black},
+    ctrlbus/.style={->, densely dotted, thick, orange!75!black},
+    ansbus/.style={->, dashed, thick, green!45!black},
+    lbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt}
+]
+    % Управляющий узел и дерево BST
+    \node[ctrl] (main) at (0, 0) {\texttt{main}};
+    \node[font=\scriptsize, anchor=south, align=center] at (0, 0.72) {управляющий процесс (\texttt{answers}: \texttt{ZMQ\_PULL})};
+
+    \node[worker] (n10) at (0, -2.0) {10};
+    \node[worker] (n5)  at (-2.3, -3.5) {5};
+    \node[worker] (n20) at (2.3, -3.5) {20};
+    \node[worker] (n3)  at (-3.6, -5.0) {3};
+    \node[worker] (n7)  at (-1.0, -5.0) {7};
+
+    % Маршрутизация по BST
+    \draw[bst] (main) -- node[lbl, right=3pt] {\texttt{EXEC}, \texttt{PING}} (n10);
+    \draw[bst] (n10) -- node[lbl, above left=-1pt] {$<10$} (n5);
+    \draw[bst] (n10) -- node[lbl, above right=-1pt] {$>10$} (n20);
+    \draw[bst] (n5)  -- node[lbl, above left=-1pt] {$<5$} (n3);
+    \draw[bst] (n5)  -- node[lbl, above right=-1pt] {$>5$} (n7);
+
+    % Управляющая шина слева (LINKS, STOP)
+    \draw[orange!75!black, densely dotted, thick] (main.west) -- (-5.3, 0) -- (-5.3, -5.0);
+    \draw[ctrlbus] (-5.3, -2.0) -- (n10.west);
+    \draw[ctrlbus] (-5.3, -3.5) -- (n5.west);
+    \draw[ctrlbus] (-5.3, -5.0) -- (n3.west);
+    \node[font=\scriptsize, orange!75!black, rotate=90, anchor=south] at (-5.45, -2.5) {прямые каналы \texttt{LINKS}, \texttt{STOP}};
+
+    % Обратная шина справа (READY, PING, RESULT, ERROR)
+    \draw[green!45!black, dashed, thick] (n20.east) -- (4.8, -3.5);
+    \draw[green!45!black, dashed, thick] (n10.east) -- (4.8, -2.0);
+    \draw[green!45!black, dashed, thick] (n7.east)  -- (4.8, -5.0);
+    \draw[ansbus] (4.8, -5.0) -- (4.8, 0) -- (main.east);
+    \node[font=\scriptsize, green!45!black, rotate=90, anchor=north] at (4.95, -2.5) {\texttt{READY}, \texttt{PING}, \texttt{RESULT}, \texttt{ERROR}};
+
+    % Легенда (три аккуратные строки без наложений)
+    \draw[bst]     (-4.8, -6.05) -- (-3.9, -6.05) node[right, black, font=\scriptsize] {маршрутизация по BST (\texttt{PUSH} $\rightarrow$ \texttt{PULL})};
+    \draw[ctrlbus] (-4.8, -6.50) -- (-3.9, -6.50) node[right, black, font=\scriptsize] {управляющие команды от \texttt{main} к узлам (\texttt{LINKS}, \texttt{STOP})};
+    \draw[ansbus]  (-4.8, -6.95) -- (-3.9, -6.95) node[right, black, font=\scriptsize] {прямой возврат ответов от каждого \texttt{worker} в сокет \texttt{answers}};
+\end{tikzpicture}
+\caption{Топология 3 (бинарное дерево поиска) и каналы ZeroMQ для узлов 10, 5, 20, 3 и 7}
+\label{fig:topology}
+\end{figure}

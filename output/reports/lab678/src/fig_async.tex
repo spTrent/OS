@@ -1,0 +1,50 @@
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    font=\scriptsize,
+    box/.style={draw=black!75, rounded corners=3pt, fill=white, align=center, inner sep=4.5pt, minimum height=0.82cm},
+    group/.style={draw=black!50, dashed, rounded corners=4pt, inner sep=8pt},
+    arr/.style={->, thick, black!80},
+    net/.style={->, thick, blue!70!black},
+    ret/.style={->, thick, green!45!black}
+]
+    % Блоки управляющего процесса (слева)
+    \node[box, fill=blue!6, text width=3.4cm] (stdin) at (0, 2.2) {\texttt{stdin} / \texttt{read\_line()}\\разбор команд (\texttt{sscanf})};
+    \node[box, fill=blue!12, text width=3.4cm] (poll) at (0, 0.5) {\textbf{Цикл \texttt{zmq\_poll} (25~мс)}\\ \texttt{STDIN\_FILENO} и \texttt{answers}};
+    \node[box, fill=blue!6, text width=3.4cm] (state) at (0, -1.2) {Дерево \texttt{Node} (BST)\\контроль \texttt{waitpid(WNOHANG)}};
+    \node[box, fill=green!8, text width=3.4cm] (stdout) at (0, -2.75) {\texttt{stdout} (построчный буфер)\\ \texttt{Ok:<id>:...} / \texttt{Error:...}};
+
+    % Блоки вычислительного узла (справа)
+    \node[box, fill=orange!8, text width=4.8cm] (router) at (9.3, 1.8) {\textbf{Основной поток (маршрутизатор)}\\ \texttt{in} (\texttt{ZMQ\_PULL}, \texttt{tcp://127.0.0.1:*})\\ \texttt{msg.id < id} $\rightarrow$ \texttt{left}; \texttt{> id} $\rightarrow$ \texttt{right}};
+    \node[box, fill=yellow!15, text width=3.8cm, minimum height=0.65cm] (inproc) at (9.3, -0.15) {Очередь \texttt{inproc://jobs}\\ (\texttt{ZMQ\_PUSH} $\rightarrow$ \texttt{ZMQ\_PULL})};
+    \node[box, fill=green!10, text width=4.8cm] (calc) at (9.3, -2.1) {\textbf{Поток \texttt{calculate} (\texttt{pthread})}\\ поиск \texttt{strstr(p + 1, pattern)}\\ формирование пакета \texttt{RESULT}};
+
+    % Внешние рамки процессов
+    \begin{scope}[on background layer]
+        \node[group, fill=blue!2, fit=(stdin)(poll)(state)(stdout), label={[font=\footnotesize\bfseries]above:Управляющий процесс (\texttt{main.c})}] (gmain) {};
+        \node[group, fill=orange!2, fit=(router)(inproc)(calc), label={[font=\footnotesize\bfseries]above:Вычислительный узел (\texttt{worker.c})}] (gwork) {};
+    \end{scope}
+
+    % Внутренние связи main
+    \draw[arr] (stdin) -- (poll);
+    \draw[arr] (poll) -- (state);
+    \draw[arr] (state) -- (stdout);
+
+    % Внутренние связи worker
+    \draw[arr] (router) -- node[right=3pt, font=\scriptsize, align=left] {\texttt{msg.id == id}\\\texttt{STOP}} (inproc);
+    \draw[arr] (inproc) -- (calc);
+
+    % Межпроцессные TCP-связи ZeroMQ (в чистом коридоре между рамками)
+    \draw[net] ([yshift=6pt]poll.east) -- (2.6, 0.71) |- (router.west);
+    \node[above=2pt, font=\scriptsize, blue!70!black] at (4.5, 1.8) {\texttt{EXEC}, \texttt{PING}, \texttt{LINKS}, \texttt{STOP}};
+
+    \draw[ret, dashed] ([yshift=-11pt]router.west) -- (5.8, 1.41) |- ([yshift=0pt]poll.east);
+    \node[above=2pt, font=\scriptsize, green!45!black] at (4.3, 0.5) {\texttt{READY}, \texttt{PING}};
+
+    \draw[ret] (calc.west) -- (4.3, -2.1) |- ([yshift=-8pt]poll.east);
+    \node[below=3pt, font=\scriptsize, green!45!black, align=center] at (4.3, -2.1) {\texttt{RESULT}, \texttt{ERROR}\\(прямой TCP к \texttt{answers})};
+\end{tikzpicture}
+\caption{Внутренняя архитектура и асинхронное выполнение запросов между \texttt{main} и \texttt{worker}}
+\label{fig:async}
+\end{figure}
